@@ -278,14 +278,15 @@ PAPPL serves IPP and the web interface on one port. IPP printing and DNS-SD
 remain available to network clients, but PAPPL 1.4 restricts the web
 administration and log pages to the host itself: requests from other machines
 receive `403 Forbidden`. The entrypoint prints a `NOTICE` describing this
-whenever the web interface is enabled. Three variables control web
-administration:
+whenever the web interface is enabled. Four variables control web
+administration and listener binding:
 
 | Variable | Forwarded as | Accepted values |
 | --- | --- | --- |
 | `PRINTER_APP_SERVER_OPTIONS` | `-o server-options=…` | Comma-separated PAPPL server options from the allow-list: `no-web-interface`. |
 | `PRINTER_APP_AUTH_SERVICE` | `-o auth-service=…` | A PAM service name; refused (exit `78`) while the base builds PAPPL without PAM. |
 | `PRINTER_APP_ADMIN_GROUP` | `-o admin-group=…` | A group from the image's `/etc/group`; requires `PRINTER_APP_AUTH_SERVICE`. |
+| `PRINTER_APP_LISTEN_HOSTNAME` | `-o listen-hostname=localhost` | Only `localhost`: binds the listener to loopback for host-network runs; any other non-empty value exits `64`. |
 
 `PRINTER_APP_SERVER_OPTIONS=no-web-interface` turns the web pages off, including
 pappl-retrofit's `/addppd` PPD upload and per-printer `/<printer>/device` pages,
