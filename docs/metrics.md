@@ -42,15 +42,25 @@ gh pr list -R "$REPO" --state merged --search "merged:>=$SINCE" --limit 1000 \
 ## CI pass rate on first push
 
 This is the share of merged pull requests whose first CI run for the head
-branch succeeded. List the first run of the `fsdk-ci.yml` workflow for one pull
-request and read its conclusion:
+branch succeeded. List the runs of the `fsdk-ci.yml` workflow for one pull
+request and read the conclusion of the oldest one:
 
 ```sh
-gh pr view 279 -R "$REPO" --json headRefName --jq .headRefName
-gh run list -R "$REPO" --workflow fsdk-ci.yml --branch <head-branch> \
-  --event pull_request --json conclusion,createdAt \
-  --jq 'sort_by(.createdAt) | .[0].conclusion'
+PR=279
+read -r branch owner < <(gh pr view "$PR" -R "$REPO" \
+  --json headRefName,headRepositoryOwner \
+  --jq '"\(.headRefName) \(.headRepositoryOwner.login)"')
+gh api --paginate \
+  "repos/$REPO/actions/workflows/fsdk-ci.yml/runs?event=pull_request&branch=$branch&per_page=100" \
+  --jq ".workflow_runs[] | select(.head_repository.owner.login == \"$owner\")
+        | [.created_at, .conclusion] | @tsv" \
+  | sort | head -n1 | cut -f2
 ```
+
+`--paginate` fetches every run, not only the newest page, so the oldest run
+really is the first one. The `branch` filter matches the branch name only, and
+forks often reuse names such as `main`; the `head_repository` check keeps runs
+from the pull request's own repository and drops other forks' runs.
 
 Repeat for each merged pull request in the window. The count of `success`
 results divided by the number of pull requests is the first-push pass rate.
