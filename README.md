@@ -224,6 +224,9 @@ just build
 just verify
 ```
 
+What each check proves, what blocks a merge, and what remains unverified is
+mapped in [docs/quality.md](docs/quality.md).
+
 Issues and pull requests are handled with Prow `/commands`; see
 [how issues and PRs work here](https://github.com/projectbluefin/common/blob/main/docs/skills/label-workflow.md).
 
