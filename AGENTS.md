@@ -31,3 +31,4 @@ CI (`.github/workflows/fsdk-ci.yml`) runs `make test`, `just validate`, `just bu
 - Do not edit `OWNERS`; it is generated from the org maintainers file.
 - Changing the junction pin or `VERSION` affects publishing labels; run `tests/source-pins.sh` logic via `just validate`.
 - Do not add devel content (headers, static libraries, pkg-config files) to the image.
+- Review pull requests against the [review rubric](docs/review-rubric.md) before approving.
