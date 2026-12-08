@@ -110,6 +110,11 @@ export:
     # Keep the original OCI layout for release publication; podman may recompress it.
     podman tag "$IMAGE_ID" "{{ image_ref }}"
 
+# End-to-end smoke test: the web interface and IPP answer from the host and
+# the generic PostScript driver is listed and selectable.
+verify-e2e:
+    IMAGE="{{ image_ref }}" tests/e2e/ipp-smoke.sh
+
 # Appliance lifecycle, IPP and a job through to a socket sink.
 verify-core:
     IMAGE="{{ image_ref }}" tests/core-appliance.sh
@@ -204,6 +209,7 @@ verify:
     just verify-contract
     just verify-no-devel
     just verify-slim
+    just verify-e2e
     just verify-core
     just verify-routes
     just verify-payload

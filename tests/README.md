@@ -47,12 +47,23 @@ and run the full verification:
 
 ```sh
 just build     # tags ghcr.io/projectbluefin/ps-printer-app:build
-just verify    # validate, no-devel check, core-appliance.sh, print-routes.sh, core-payload.sh, foomatic-pin.sh, instance-isolation.sh
+just verify    # validate, no-devel check, e2e/ipp-smoke.sh, core-appliance.sh, print-routes.sh, core-payload.sh, foomatic-pin.sh, instance-isolation.sh
 ```
 
 `just verify` runs the suites against the `:build` tag (see `docs/fsdk-ci.md`).
 The manifest, not this script, is what has to be updated when the graph changes
 where the payload lands.
+
+## End-to-end smoke test
+
+`e2e/ipp-smoke.sh` is the quickest end-to-end check of a built image. It starts the
+image on the host network with a state volume and, from the host only, requires the
+web interface to answer with the application title, IPP Get-System-Attributes on
+`/ipp/system` to succeed (`ipp-request.py`), the generic PostScript driver to be
+listed by the application, and a printer added with that driver to answer IPP
+Get-Printer-Attributes as `Generic PostScript Printer`. It sends no job; the print
+path is covered by the suites below. `IMAGE` and `PORT` (default 18120) select the
+image and port. `just verify-e2e` runs it against the `:build` tag.
 
 ## Appliance verification
 
