@@ -23,8 +23,9 @@ closed=$(gh pr list -R "$REPO" --state closed --search "closed:>=$SINCE -is:merg
 echo "merged=$merged closed_unmerged=$closed"
 ```
 
-Dependency bumps from Renovate are merged in bulk. To see human-driven
-changes only, add `--search "... -author:app/renovate"` to both queries.
+Dependency bumps from Renovate are merged in bulk. In this repo Renovate's
+pull requests are opened by `app/mergeraptor`, so to see human-driven changes
+only, add `-author:app/mergeraptor` to the `--search` string of both queries.
 
 ## Time to merge
 
