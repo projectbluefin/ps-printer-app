@@ -85,8 +85,16 @@ fi
 echo "  ok: web interface answers on port $port"
 
 echo "== IPP system service =="
+# A request that takes about 30 s means the server paused its listener after an
+# accepted connection (PAPPL 1.4.13 listener-pause bug); bound it so it cannot
+# return unnoticed.
+request_limit=10
+started=$SECONDS
 attributes="$(python3 "$tests_dir/ipp-request.py" "$system_uri" get-system-attributes)" ||
   fail "Get-System-Attributes on $system_uri failed"
+elapsed=$((SECONDS - started))
+((elapsed <= request_limit)) ||
+  fail "Get-System-Attributes took ${elapsed}s, limit is ${request_limit}s (listener stall)"
 status="$(ipp_value status <<<"$attributes")"
 [[ "$status" == 0x0000 ]] || { printf '%s\n' "$attributes" >&2; fail "Get-System-Attributes returned $status"; }
 system_name="$(ipp_value system-name <<<"$attributes")" || system_name=""
@@ -108,8 +116,12 @@ podman exec "$name" /usr/bin/ps-printer-app \
   -m generic \
   -v "cups:socket://127.0.0.1:9" add ||
   fail "could not add printer $printer with the generic driver"
+started=$SECONDS
 attributes="$(python3 "$tests_dir/ipp-request.py" "$printer_uri" get-printer-attributes)" ||
   fail "Get-Printer-Attributes on $printer_uri failed"
+elapsed=$((SECONDS - started))
+((elapsed <= request_limit)) ||
+  fail "Get-Printer-Attributes took ${elapsed}s, limit is ${request_limit}s (listener stall)"
 status="$(ipp_value status <<<"$attributes")"
 [[ "$status" == 0x0000 ]] || { printf '%s\n' "$attributes" >&2; fail "Get-Printer-Attributes returned $status"; }
 model="$(ipp_value printer-make-and-model <<<"$attributes")" || model=""
