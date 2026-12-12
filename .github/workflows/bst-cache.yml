@@ -86,7 +86,12 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/install-just
       - name: Install host dependencies
-        run: sudo apt-get update && sudo apt-get install --yes fuse3 podman skopeo jq
+        run: |
+          # The runner's Microsoft package source is not needed here; when it
+          # errors, apt-get update fails the whole job.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install --yes fuse3 podman skopeo jq
       - name: Compute BuildStream cache key
         id: bst-key
         env:
