@@ -60,6 +60,7 @@ validate:
     tests/runtime-parent.sh
     tests/prepare-parent.sh
     tests/registry-inspect.sh
+    tests/cosign-retry.sh
     tests/source-pins-test.sh
     tests/source-pins.sh
     names="$(just bst show --deps all --format '%{name}' oci/ps-printer-app.bst)"
