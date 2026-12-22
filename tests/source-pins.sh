@@ -23,5 +23,15 @@ read -r fsdk_version fsdk_ref <<< "$fsdk_pin"
 [[ -n "$fsdk_version" && "$fsdk_ref" =~ $sha40 ]] \
   || fail "scripts/fsdk-pin.sh printed '$fsdk_pin', not '<fsdk version> <fsdk commit>'"
 
+# The producer labels printing-runtime-layer with %{fsdk-version}, so the
+# staged include is part of the layer's cache key: a value that differs from
+# the producer's release makes the fetch look up a key nobody published.
+include="junction-files/fsdk-containers/include/fsdk-version.yml"
+[[ -f "$include" ]] || fail "$include is missing; stage the producer's fsdk-version include"
+staged="$(sed -n -E 's/^fsdk-version:[[:space:]]*"?([0-9][0-9.]*)"?[[:space:]]*$/\1/p' "$include" | head -n1)"
+[[ -n "$staged" ]] || fail "$include does not stage an fsdk-version"
+[[ "$staged" == "$fsdk_version" ]] \
+  || fail "staged $include says '$staged' but fsdk-containers ${junction_ref:0:12} builds on FSDK $fsdk_version"
+
 printf 'OK: FSDK %s@%s via fsdk-containers %s\n' \
   "$fsdk_version" "${fsdk_ref:0:12}" "${junction_ref:0:12}"

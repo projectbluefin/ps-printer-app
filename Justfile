@@ -47,8 +47,11 @@ bst *ARGS:
 # tests/source-pins.sh reads the FSDK release from the pinned fsdk-containers
 # commit with scripts/fsdk-pin.sh, the same script publishing labels the image
 # with, so a junction bump that publishing could not label fails here instead
-# of on main. tests/source-pins-test.sh first proves it still rejects such a
-# commit, against a local remote. FSDK_CONTAINERS_REMOTE overrides the remote.
+# of on main, and it requires the staged fsdk-version include to equal that
+# release: the producer labels the runtime layer with it, so a stale value
+# changes the layer's cache key. tests/source-pins-test.sh first proves it
+# still rejects such a commit, against a local remote. FSDK_CONTAINERS_REMOTE
+# overrides the remote.
 validate:
     #!/usr/bin/env bash
     set -euo pipefail
