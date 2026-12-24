@@ -42,6 +42,14 @@ pin() {
     "$1" > "$project/elements/fsdk-containers.bst"
 }
 
+# Stage the include the junction's local source carries, as the producer does.
+stage_version() {
+  mkdir -p "$project/junction-files/fsdk-containers/include"
+  printf 'fsdk-version: "%s"\n' "$1" > "$project/junction-files/fsdk-containers/include/fsdk-version.yml"
+}
+
+unstage() { rm -rf "$project/junction-files"; }
+
 check() { FSDK_CONTAINERS_REMOTE="file://$remote" "$project/tests/source-pins.sh" > "$tmp/out" 2>&1; }
 
 accepts() {
@@ -59,15 +67,32 @@ rejects() {
 
 release="$(fsdk_commit "ref: freedesktop-sdk-26.08.4-0-g${fsdk_sha}")"
 pin "ref: ${release}"
+stage_version 26.08.4
 accepts 'a release tag' "OK: FSDK 26.08.4@${fsdk_sha:0:12} via fsdk-containers ${release:0:12}"
 
 pin "ref: main-0-g${release}"
+stage_version 26.08.4
 accepts 'a described junction ref' "OK: FSDK 26.08.4@${fsdk_sha:0:12} via fsdk-containers ${release:0:12}"
 
 # Publishing used to accept only -0-g; fsdk-pin.sh takes any commit count.
 ahead="$(fsdk_commit "ref: freedesktop-sdk-26.08-3-g${fsdk_sha}")"
 pin "ref: ${ahead}"
+stage_version 26.08
 accepts 'commits past a release tag' "OK: FSDK 26.08@${fsdk_sha:0:12} via fsdk-containers ${ahead:0:12}"
+
+# The regression this assertion exists for: the junction moved to a commit on
+# FSDK 26.08.6 while the staged include still said 26.08.4, so the runtime
+# layer's cache key named a release the producer never published.
+newest="$(fsdk_commit "ref: freedesktop-sdk-26.08.6-0-g${fsdk_sha}")"
+pin "ref: ${newest}"
+stage_version 26.08.4
+rejects 'a staged include that differs from the producer'
+
+stage_version 26.08.6
+accepts 'an include staged to the producer release' "OK: FSDK 26.08.6@${fsdk_sha:0:12} via fsdk-containers ${newest:0:12}"
+
+unstage
+rejects 'a missing staged include'
 
 bare="$(fsdk_commit "ref: ${fsdk_sha}")"
 pin "ref: ${bare}"
