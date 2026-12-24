@@ -59,10 +59,10 @@ image takes every CUPS stack patch from fsdk-containers at the pinned ref
 - [ ] The junction adds no patches or overrides, and no option besides the
       `arch: '%{arch}'` passthrough. There is still exactly one FSDK junction
       (`tests/fsdk-contract.sh`).
-- [ ] When the pinned fsdk-containers commit moves to another FSDK release,
-      `junction-files/fsdk-containers/include/fsdk-version.yml` is updated to
-      the value its `just bst` wrapper generates, and `tests/source-pins.sh`
-      still reads the release (`just validate`).
+- [ ] `junction-files/fsdk-containers/include/fsdk-version.yml` is not
+      committed: `scripts/stage-fsdk-version.sh` generates it from the pinned
+      commit, and `tests/source-pins.sh` still reads the release
+      (`just validate`).
 - [ ] Every new BuildStream source has an immutable pin (commit or checksum).
 
 ## 5. OCI image build

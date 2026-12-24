@@ -17,6 +17,7 @@ bst *ARGS:
     set -euo pipefail
     cache_dir="${BST_CACHE_DIR:-${HOME}/.cache/buildstream}"
     mkdir -p "${cache_dir}"
+    "{{ justfile_directory() }}/scripts/stage-fsdk-version.sh"
     podman run --rm \
         --privileged \
         --device /dev/fuse \
@@ -44,11 +45,17 @@ bst *ARGS:
 # state, it must hand the shared startup library this appliance's paths and
 # options, and instance-isolation.sh's refusal matcher must fail closed.
 #
+# tests/stage-fsdk-version.sh proves scripts/stage-fsdk-version.sh, which `bst`
+# and `sbom` run first, regenerates the fsdk-version include when the junction
+# ref moves, against a local remote.
+#
 # tests/source-pins.sh reads the FSDK release from the pinned fsdk-containers
 # commit with scripts/fsdk-pin.sh, the same script publishing labels the image
 # with, so a junction bump that publishing could not label fails here instead
-# of on main. tests/source-pins-test.sh first proves it still rejects such a
-# commit, against a local remote. FSDK_CONTAINERS_REMOTE overrides the remote.
+# of on main. It also rejects a committed fsdk-version include and checks that
+# the staged one matches the pin. tests/source-pins-test.sh first proves it
+# still rejects both, against a local remote. FSDK_CONTAINERS_REMOTE overrides
+# the remote.
 validate:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -61,6 +68,7 @@ validate:
     tests/prepare-parent.sh
     tests/registry-inspect.sh
     tests/cosign-retry.sh
+    tests/stage-fsdk-version.sh
     tests/source-pins-test.sh
     tests/source-pins.sh
     names="$(just bst show --deps all --format '%{name}' oci/ps-printer-app.bst)"
@@ -226,6 +234,7 @@ sbom:
     set -euo pipefail
     cache_dir="${BST_CACHE_DIR:-${HOME}/.cache/buildstream}"
     mkdir -p "${cache_dir}" "${HOME}/.cache/pip"
+    "{{ justfile_directory() }}/scripts/stage-fsdk-version.sh"
     revision="$(git rev-parse HEAD)"
     podman run --rm \
         --privileged \

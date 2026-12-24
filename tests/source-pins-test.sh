@@ -14,7 +14,7 @@ project="$tmp/project"
 remote="$tmp/fsdk-containers"
 mkdir -p "$project/tests" "$project/scripts" "$project/elements"
 cp "$root/tests/source-pins.sh" "$project/tests/"
-cp "$root/scripts/fsdk-pin.sh" "$project/scripts/"
+cp "$root/scripts/fsdk-pin.sh" "$root/scripts/stage-fsdk-version.sh" "$project/scripts/"
 
 g() { git -C "$remote" -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false "$@"; }
 git init -q "$remote"
@@ -93,5 +93,15 @@ rejects 'an abbreviated junction ref'
 
 pin 'track: main'
 rejects 'a junction without a ref'
+
+# A git-tracked include must be rejected, even one that matches the pin.
+include=junction-files/fsdk-containers/include/fsdk-version.yml
+pin "ref: ${release}"
+accepts 'an untracked include' "OK: FSDK 26.08.4@${fsdk_sha:0:12} via fsdk-containers ${release:0:12}"
+git init -q "$project"
+git -C "$project" add -f "$include"
+rejects 'a committed fsdk-version include'
+grep -qF "$include must be generated" "$tmp/out" \
+  || { cat "$tmp/out" >&2; echo 'source-pins-test: wrong reason for: a committed fsdk-version include' >&2; exit 1; }
 
 echo 'source-pins-test: OK'

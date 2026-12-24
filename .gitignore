@@ -5,5 +5,7 @@
 .build-out/
 runtime-parent/*
 !runtime-parent/.gitkeep
+junction-files/fsdk-containers/include/*
+!junction-files/fsdk-containers/include/.gitkeep
 ps-printer-app.spdx.json
 __pycache__/

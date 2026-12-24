@@ -13,7 +13,9 @@ sources:
     ref: 9b9cf72639053feb7989acde0548ede5eea481b7
 
   # The producer generates this gitignored include from its FSDK junction
-  # before invoking bst; junction consumers must stage the same value.
+  # before invoking bst; `just bst` and `just sbom` regenerate the same
+  # gitignored file here via scripts/stage-fsdk-version.sh so junction
+  # consumers stage the same value.
   - kind: local
     path: junction-files/fsdk-containers/include
     directory: include

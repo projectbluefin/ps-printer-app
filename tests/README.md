@@ -312,10 +312,16 @@ reads the fsdk-containers commit pinned in `elements/fsdk-containers.bst` and
 requires `scripts/fsdk-pin.sh` to read an FSDK release (`<version> <commit>`)
 from that commit's `elements/freedesktop-sdk.bst`. Publishing labels the image
 with the same script, so a junction bump that passes `just validate` can be
-published. `FSDK_CONTAINERS_REMOTE` overrides the fsdk-containers remote.
+published. It also fails when
+`junction-files/fsdk-containers/include/fsdk-version.yml` is committed, or when
+the version that `scripts/stage-fsdk-version.sh` stages there differs from the
+pinned release. `FSDK_CONTAINERS_REMOTE` overrides the fsdk-containers remote.
 
 `source-pins-test.sh` runs it in a scratch copy of the project against a local
 fsdk-containers remote: release refs with any commit count must pass, and a
 ref without a version or commit, a commit without `elements/freedesktop-sdk.bst`,
-a commit that does not exist and a junction without a full ref must fail. It
-needs no network. `just validate` runs both.
+a commit that does not exist, a junction without a full ref and a committed
+include must fail. `stage-fsdk-version.sh` checks that the include is
+regenerated when the junction ref moves and that `just bst` and `just sbom`
+stage it before BuildStream starts. None of them needs the network, apart from
+`source-pins.sh` itself. `just validate` runs all three.
