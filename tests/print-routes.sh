@@ -148,6 +148,8 @@ print_job() { # PRINTER SINK_PORT OUTPUT FILE MIME_TYPE [NAME=KEYWORD ...]
   if [[ "$job_state" != 9 ]]; then
     app_log >&2 || true
     cat "$output.sink-log" >&2 || true
+    printf 'Processes still in the container:\n' >&2
+    podman top "$name" pid ppid state etime time pcpu args >&2 || true
     fail "job $job_id on $printer ended in job-state '$job_state', expected 9 (completed)"
   fi
   for _ in $(seq 1 20); do
