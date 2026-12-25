@@ -52,6 +52,9 @@ bst *ARGS:
 # and `sbom` run first, regenerates the fsdk-version include when the junction
 # ref moves, against a local remote.
 #
+# tests/publish-sbom.sh keeps the publish SBOM step free of a source fetch and
+# the `sbom` recipe on the CI BuildStream config.
+#
 # tests/source-pins.sh reads the FSDK release from the pinned fsdk-containers
 # commit with scripts/fsdk-pin.sh, the same script publishing labels the image
 # with, so a junction bump that publishing could not label fails here instead
@@ -74,6 +77,7 @@ validate:
     tests/cosign-retry.sh
     tests/fsdk-pin.sh
     tests/stage-fsdk-version.sh
+    tests/publish-sbom.sh
     tests/source-pins-test.sh
     tests/source-pins.sh
     names="$(just bst show --deps all --format '%{name}' oci/ps-printer-app.bst)"
@@ -233,7 +237,11 @@ verify:
     just verify-usb-quirks
     just check-no-remote-login-records
 
-# SPDX SBOM of the image graph for releases (run `just fetch` first).
+# SPDX SBOM of the image graph for releases. No source fetch is needed first.
+#
+# buildstream-sbom runs bst with no --config option, so the CI config is mounted
+# as the container's default BuildStream user config. That keeps the GitHub
+# mirror for the gnome-build-meta junction and the network retries.
 sbom:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -248,6 +256,7 @@ sbom:
         -v "{{ justfile_directory() }}:/src:rw" \
         -v "${cache_dir}:/root/.cache/buildstream:rw" \
         -v "${HOME}/.cache/pip:/root/.cache/pip:rw" \
+        -v "{{ justfile_directory() }}/ci/buildstream.conf:/root/.config/buildstream.conf:ro" \
         -w /src \
         -e REVISION="$revision" \
         "{{ bst2_image }}" \
