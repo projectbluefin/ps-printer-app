@@ -45,6 +45,9 @@ bst *ARGS:
 # state, it must hand the shared startup library this appliance's paths and
 # options, and instance-isolation.sh's refusal matcher must fail closed.
 #
+# tests/fsdk-pin.sh proves scripts/fsdk-pin.sh retries a failed fetch a bounded
+# number of times and then fails, against a local remote.
+#
 # tests/stage-fsdk-version.sh proves scripts/stage-fsdk-version.sh, which `bst`
 # and `sbom` run first, regenerates the fsdk-version include when the junction
 # ref moves, against a local remote.
@@ -69,6 +72,7 @@ validate:
     tests/prepare-parent.sh
     tests/registry-inspect.sh
     tests/cosign-retry.sh
+    tests/fsdk-pin.sh
     tests/stage-fsdk-version.sh
     tests/source-pins-test.sh
     tests/source-pins.sh

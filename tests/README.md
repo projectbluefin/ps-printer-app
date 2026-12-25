@@ -324,5 +324,9 @@ ref without a version or commit, a commit without `elements/freedesktop-sdk.bst`
 a commit that does not exist, a junction without a full ref and a committed
 include must fail. `stage-fsdk-version.sh` checks that the include is
 regenerated when the junction ref moves and that `just bst` and `just sbom`
-stage it before BuildStream starts. None of them needs the network, apart from
-`source-pins.sh` itself. `just validate` runs all three.
+stage it before BuildStream starts. `fsdk-pin.sh` checks that
+`scripts/fsdk-pin.sh` retries a failed fetch, gives up with git's exit code
+after a fixed number of attempts, and does not retry a release it cannot read.
+`FSDK_PIN_RETRY_DELAYS` sets the seconds between attempts (default `2 5 10`).
+None of them needs the network, apart from `source-pins.sh` itself.
+`just validate` runs all four.

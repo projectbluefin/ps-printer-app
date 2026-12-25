@@ -42,7 +42,8 @@ pin() {
     "$1" > "$project/elements/fsdk-containers.bst"
 }
 
-check() { FSDK_CONTAINERS_REMOTE="file://$remote" "$project/tests/source-pins.sh" > "$tmp/out" 2>&1; }
+# The remote is local, so a failed fetch is final: do not wait to retry it.
+check() { FSDK_PIN_RETRY_DELAYS='' FSDK_CONTAINERS_REMOTE="file://$remote" "$project/tests/source-pins.sh" > "$tmp/out" 2>&1; }
 
 accepts() {
   check || { cat "$tmp/out" >&2; echo "source-pins-test: rejected: $1" >&2; exit 1; }
