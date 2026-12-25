@@ -59,6 +59,7 @@ bst *ARGS:
 validate:
     #!/usr/bin/env bash
     set -euo pipefail
+    tests/source-printing-base-test.sh
     tests/entrypoint-validation.sh
     tests/entrypoint-port.sh
     tests/entrypoint-wiring.sh

@@ -40,7 +40,7 @@ fi
 # of truth the image builds from, so the host test can never drift from it.
 library="$(mktemp)"
 trap 'rm -f "$library"' EXIT
-if ! curl -fsSL --max-time 30 \
+if ! curl -fsSL --max-time 30 --retry 4 --retry-all-errors \
   "https://raw.githubusercontent.com/projectbluefin/fsdk-containers/$junction_ref/elements/printing/files/entrypoint-common.sh" \
   -o "$library"; then
   printf 'source-printing-base: cannot fetch the shared entrypoint library at %s\n' "$junction_ref" >&2

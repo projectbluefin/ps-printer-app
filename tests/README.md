@@ -160,7 +160,8 @@ source the shared startup library through `tests/source-printing-base.sh`,
 which downloads `elements/printing/files/entrypoint-common.sh` from
 fsdk-containers at the junction ref pinned in `elements/fsdk-containers.bst`, so they need network
 access. To run them offline, point `PRINTER_APP_ENTRYPOINT_COMMON` at a local
-copy of that file at the same ref.
+copy of that file at the same ref. `tests/source-printing-base-test.sh` checks,
+against a local server, that the download survives temporary server errors.
 
 ## The manifest
 
