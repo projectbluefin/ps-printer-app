@@ -306,6 +306,13 @@ It proves the PIN reaches the device URI, not that a printer holds the job. `IMA
 `NAME` and `PORT` (default 18060, sinks `PORT + 1` and `PORT + 2`) select the image,
 container name and port; `just verify-routes` runs it against the `:build` tag.
 
+## The release SBOM
+
+`publish-sbom.sh` checks on the host that the publish job generates the SPDX
+SBOM with `just sbom` alone, without fetching sources, and that the `sbom`
+recipe mounts `ci/buildstream.conf` as the container's BuildStream user config,
+so the junction mirror and network retries still apply. `just validate` runs it.
+
 ## The FSDK release pin
 
 `source-pins.sh` ([#209](https://github.com/projectbluefin/ps-printer-app/issues/209))
