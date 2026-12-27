@@ -38,6 +38,14 @@ mount = (
 assert any(
     line.strip().startswith(mount) for line in recipe.group(1).splitlines()
 ), "the sbom recipe must mount ci/buildstream.conf as the BuildStream user config"
+
+# The commit pins only buildstream-sbom itself. Without both flags pip downloads
+# the newest helper packages from PyPI into the publish job.
+install = re.search(r"(?m)^\s*pip install [^\n]*buildstream-sbom\.git@[0-9a-f]{40}[^\n]*$", recipe.group(1))
+assert install, "the sbom recipe must install buildstream-sbom from a full commit"
+assert {"--no-build-isolation", "--no-deps"} <= set(install.group(0).split()), (
+    "the buildstream-sbom install needs --no-build-isolation and --no-deps"
+)
 PY
 
 echo "OK: publish-sbom"
