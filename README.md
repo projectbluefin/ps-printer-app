@@ -654,18 +654,19 @@ Make sure you have CUPS (at least its backends) installed.
 
 You also need Ghostscript to print PDF jobs.
 
-For access to the test page `testpage.ps` use the TESTPAGE_DIR
-environment variable:
+The test page is a file named `testpage.pdf`. pappl-retrofit has one in
+its `data` directory. Set the TESTPAGE_DIR environment variable to that
+directory:
 
 ```
-TESTPAGE_DIR=`pwd` PPD_PATHS=/path/to/my/ppds:/my/second/place ./ps-printer-app server
+TESTPAGE_DIR=$PAPPL_RETROFIT_SRC/data PPD_PATHS=/path/to/my/ppds:/my/second/place ./ps-printer-app server
 ```
 
-or for your own creation of a test page (PostScript, PDF, PNG, JPEG,
-Apple Raster, PWG Raster):
+To print your own test page, name it `testpage.pdf` and set TESTPAGE_DIR
+to the directory that holds it:
 
 ```
-TESTPAGE=/path/to/my/testpage/my_testpage.ps PPD_PATHS=/path/to/my/ppds:/my/second/place ./ps-printer-app server
+TESTPAGE_DIR=/path/to/my/testpage PPD_PATHS=/path/to/my/ppds:/my/second/place ./ps-printer-app server
 ```
 
 ## LEGAL STUFF
