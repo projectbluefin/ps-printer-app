@@ -16,7 +16,9 @@ not approve a change whose claim depends on a check those jobs skip.
       …) and the body says what changes for someone running the image.
 - [ ] The pull request carries a `kind/*` label (Prow `/kind`) and links its
       issue with a closing keyword when it finishes one.
-- [ ] Every commit has a `Signed-off-by` trailer matching its author.
+- [ ] Every commit has a `Signed-off-by` trailer matching its author. Dependency
+      updates that Renovate commits as `mergeraptor[bot]` are exempt: a sign-off
+      is a person's statement about their right to submit the work.
 - [ ] The diff does only what the description says; unrelated cleanups are in
       their own pull request.
 
