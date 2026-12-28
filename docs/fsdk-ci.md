@@ -37,9 +37,8 @@ verifies all of it from the registry by digest before tagging: immutable
 `sha-<commit>`, then the moving `<VERSION>`, `<VERSION>-x86_64`,
 `<VERSION>-aarch64` and `stable`. Reverting a pull request is the rollback.
 
-Every job is skipped until the repository variable `PS_PUBLISH_APPROVED` is
-`true`: publishing is held for the PPD-upload security sign-off (#198). See the
-README for lifting the hold.
+Every job runs only while the repository variable `PS_PUBLISH_APPROVED` is
+`true`. A maintainer set it after the PPD-upload security sign-off (#198).
 
 The upstream Snap/Rock CI, the scheduled manifest updater and the Rock registry
 workflow are removed; `snap/` and `rockcraft.yaml` stay only as references.

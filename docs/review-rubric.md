@@ -78,7 +78,7 @@ image takes every CUPS stack patch from fsdk-containers at the pinned ref
       and documented in the README table.
 - [ ] Image label, `VERSION` or publishing changes keep
       `registry-actions.yml` signing and verifying by digest before tagging,
-      and do not touch the `PS_PUBLISH_APPROVED` hold (#198) without a
+      and do not touch the `PS_PUBLISH_APPROVED` gate (#198) without a
       maintainer.
 - [ ] Workflow edits pass `actionlint .github/workflows/*.yml`, keep
       `permissions: {}` or `contents: read` defaults, pin third-party actions

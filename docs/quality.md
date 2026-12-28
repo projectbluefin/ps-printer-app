@@ -8,8 +8,7 @@ and test win — update the page.
 
 The checks fall into three layers: host-only unit and contract tests, a full
 native image build plus appliance verification on two architectures, and the
-signed release. The release is currently held (see [Not covered](#not-covered)),
-so the publish path is the one layer not exercised on every merge.
+signed release, which runs after each merge to `main`.
 
 ## Signals
 
@@ -113,11 +112,9 @@ These limits are deliberate and should be recorded here until they change:
   appliance suites stop at PostScript bytes reaching a socket sink and at the
   refusal paths for settings the image cannot honour. See
   [state-and-device-isolation.md](state-and-device-isolation.md).
-- **The release path is dormant.** Every `Publish signed FSDK OCI image` job is
-  skipped until a maintainer sets `PS_PUBLISH_APPROVED=true` for the PPD-upload
-  security sign-off ([#198](https://github.com/projectbluefin/ps-printer-app/issues/198)).
-  Until then, publishing and signing are reviewed by reading the workflow, not by
-  a recent run.
+- **Publishing before merge.** Pull requests and the merge queue do not run
+  `Publish signed FSDK OCI image`, so a publishing or signing fault shows up only
+  on `main`.
 - **No coverage percentage.** There is no line-coverage tool or threshold. The
   signals are behavioural: tests must fail when the invariant they guard breaks.
 - **The benchmark is not a trend.** It records one run per architecture and does
