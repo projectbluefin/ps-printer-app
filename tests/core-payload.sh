@@ -326,7 +326,7 @@ for _ in $(seq 1 120); do
 done
 if [[ ! -s "$output_file" ]]; then
   "$runtime" exec "$name" /usr/bin/ps-printer-app -u "$printer_uri" jobs >&2 || true
-  "$runtime" exec "$name" cat /ps-printer-app.log >&2 || true
+  "$runtime" exec "$name" cat /var/lib/ps-printer-app/ps-printer-app.log >&2 || true
   cat "$sink_log" >&2 || true
   fail "the print job produced no output on the socket sink"
 fi
