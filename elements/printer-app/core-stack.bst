@@ -8,6 +8,7 @@ description: Core PostScript Printer Application appliance stack.
 depends:
   - printer-app/application.bst
   - printer-app/foomatic-ps-ppds.bst
+  - printer-app/hplip-hpps.bst
   - printer-app/hplip-ps.bst
   - printer-app/runtime-files.bst
   - fsdk-containers.bst:printing/base.bst

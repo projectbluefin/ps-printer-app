@@ -51,6 +51,7 @@ printer-app/application.bst
 printer-app/core-runtime.bst
 printer-app/core-stack.bst
 printer-app/foomatic-ps-ppds.bst
+printer-app/hplip-hpps.bst
 printer-app/hplip-ps.bst
 printer-app/pyppd.bst
 printer-app/runtime-files.bst

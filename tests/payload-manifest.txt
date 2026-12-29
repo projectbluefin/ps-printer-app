@@ -46,7 +46,7 @@ file /etc/cups/snmp.conf FSDK components/cups-daemon-only.bst, SNMP backend conf
 # uses the others for PIN-protected and OEM PostScript queues.
 executable /usr/lib/ps-printer-app/filter/foomatic-rip fsdk-containers printing/base.bst, FSDK components/cups-filters.bst
 executable /usr/lib/ps-printer-app/filter/pdftops fsdk-containers printing/base.bst, FSDK components/cups-filters.bst
-executable /usr/lib/ps-printer-app/filter/hpps printer-app/hplip-ps.bst, HPLIP hpps
+executable /usr/lib/ps-printer-app/filter/hpps printer-app/hplip-hpps.bst, HPLIP hpps
 
 # PPD providers.  The generic PPD is the driver the real print job below
 # selects; the two archives are the manufacturer PPD collections the README

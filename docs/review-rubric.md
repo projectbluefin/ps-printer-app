@@ -41,7 +41,7 @@ image takes every CUPS stack patch from fsdk-containers at the pinned ref
 ## 3. PPD and driver lists
 
 - [ ] A change to the Foomatic selection (`elements/printer-app/foomatic-ps-ppds.bst`),
-      HPLIP (`elements/printer-app/hplip-ps.bst`) or `generic-ps-printer.ppd`
+      HPLIP (`elements/printer-app/hplip-ps.bst`, `hplip-hpps.bst`) or `generic-ps-printer.ppd`
       keeps PostScript-only PPDs: no PCL, PXL or PDF driver directories.
 - [ ] `tests/payload-manifest.txt` names every driver, filter, backend and PPD
       archive the image must ship, each with its provenance; a moved or new

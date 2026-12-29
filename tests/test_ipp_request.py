@@ -234,6 +234,13 @@ class MainTests(unittest.TestCase):
         )
         self.assertEqual(end, len(body), "nothing may follow the end tag without a document")
 
+    def test_user_name_comes_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"IPP_USER_NAME": 'a"b'}):
+            code, _, _ = self.run_main(self.printer, "get-printer-attributes")
+        self.assertEqual(code, 0)
+        items, _ = read_attributes(self.only_request()["body"], 8)
+        self.assertIn((0x42, "requesting-user-name", b'a"b'), items)
+
     def test_get_system_attributes_addresses_the_system_uri(self):
         system = f"ipp://{self.authority}/ipp/system"
         code, _, _ = self.run_main(system, "get-system-attributes")

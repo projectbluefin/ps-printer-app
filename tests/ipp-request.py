@@ -14,10 +14,12 @@ Usage:
     ipp-request.py SYSTEM_URI get-system-attributes
 
 Each NAME=KEYWORD after a print-job's MIME_TYPE is sent as a keyword job
-template attribute, e.g. a printer's secure-printing=on.
+template attribute, e.g. a printer's secure-printing=on. IPP_USER_NAME sets the
+requesting user name (default appliance-test).
 
 ipp:// maps to http:// on the same host and port (RFC 8010, section 4).
 """
+import os
 import struct
 import sys
 import urllib.request
@@ -97,7 +99,7 @@ def main() -> int:
     # System operations address the system object (PWG 5100.22, section 4).
     target = "system-uri" if operation == "get-system-attributes" else "printer-uri"
     request += attribute(0x45, target, uri)
-    request += attribute(0x42, "requesting-user-name", "appliance-test")
+    request += attribute(0x42, "requesting-user-name", os.environ.get("IPP_USER_NAME", "appliance-test"))
     document = b""
     if operation == "print-job":
         if len(sys.argv) < 5:

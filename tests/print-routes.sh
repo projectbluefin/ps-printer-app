@@ -18,7 +18,9 @@
 #            carry hpps' @PJL SET HOLD=ON / HOLDTYPE=PRIVATE / HOLDKEY=<pin>
 #            lines. The application log, at the Informational level, must
 #            record the hpps run of the PIN job and none of its PIN options,
-#            and the container log must not carry them either.
+#            and the container log must not carry them either. A job from a
+#            230-character user name with a quote in it must also complete,
+#            and hpps must escape the quote.
 #
 # Physical paper output is not verified: no printer hardware is available.
 #
@@ -340,5 +342,19 @@ if leak="$(podman logs "$name" 2>&1 | grep -Ei 'HOLDKEY|digit|PinPrnt|secure-pri
   fail "Route B: the container log records the PIN job's PIN options"
 fi
 echo "  ok: the application log records the hpps run of job $pin_job; neither it nor the container log has its PIN options"
+
+# hpps copies the user name into 256-byte buffers and quoted PJL strings. The
+# M553 PPD turns on job accounting, whose prefix takes this name past the end,
+# while the USERNAME line checked below still fits.
+grep -q '^\*HPAccountingInfo:' <<<"$ppd" || fail "$hpps_ppd does not turn on job accounting"
+long_user="$(printf 'a"%0228d' 0)"
+user_out="$work_dir/route-hpps-user.out"
+IPP_USER_NAME="$long_user" print_job "$hpps_printer" "$hpps_sink_port" "$user_out" "$work_dir/route.pdf" application/pdf
+user_pjl="$(pjl_header "$user_out")"
+if ! grep -q '^@PJL SET USERNAME="a\\"000' <<<"$user_pjl"; then
+  printf '%s\n' "$user_pjl" >&2
+  fail "Route B: hpps did not escape the quote in the user name of job $job_id"
+fi
+echo "  ok: job $job_id from a ${#long_user}-character user name completed, with its quote escaped"
 
 printf 'PASS: %s prints PDF as vector PostScript and holds hpps PIN jobs\n' "$image"

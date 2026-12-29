@@ -300,7 +300,9 @@ chain is on record:
   IPP as `secure-printing` and `first-digit`..`fourth-digit`), prints a plain job and
   a PIN job. Both must complete through `hpps` and carry its PJL job header; only the
   PIN job may carry `@PJL SET HOLD=ON`, `HOLDTYPE=PRIVATE` and `HOLDKEY=<pin>`, and
-  neither the application log nor the container log may record its PIN options.
+  neither the application log nor the container log may record its PIN options. A
+  job from a 230-character user name with a quote in it must complete too, with the
+  quote escaped in the PJL header.
 
 It proves the PIN reaches the device URI, not that a printer holds the job. `IMAGE`,
 `NAME` and `PORT` (default 18060, sinks `PORT + 1` and `PORT + 2`) select the image,
