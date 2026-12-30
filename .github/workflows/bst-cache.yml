@@ -192,7 +192,12 @@ jobs:
             --jq '.[] | select(.key != env.KEEP) | .id' |
             while read -r id; do
               echo "Deleting cache ${id}"
-              gh cache delete "$id"
+              # GitHub evicts caches on its own once the repo is over its size
+              # limit, so a listed cache can be gone before we delete it.
+              if ! out="$(gh cache delete "$id" 2>&1)"; then
+                echo "$out"
+                [[ "$out" == *"Could not find a cache matching"* ]] || exit 1
+              fi
             done
       - name: Report saved cache
         if: steps.save.outcome == 'success'
