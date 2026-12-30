@@ -83,8 +83,9 @@ separate lint-only or unit-only check to fall back on, so a red `FSDK` check is
 the whole gate.
 
 On `main`, `Publish signed FSDK OCI image` rebuilds the image and runs
-`just verify` again before publishing. `CI alert` watches that workflow only: it creates or
-reopens one issue for a failure and closes it once a successful run's SHA is the
+`just verify` again before publishing. `CI alert` watches it and
+`BuildStream cache refill`, with one issue each. For publishing it creates or
+reopens the issue for a failure and closes it once a successful run's SHA is the
 current `main` HEAD, so an older green run cannot hide a newer failure. Skipped
 jobs are not evidence — while `PS_PUBLISH_APPROVED` is unset, every publish job
 is skipped and that is expected, not a pass.
