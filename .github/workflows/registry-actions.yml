@@ -157,6 +157,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The tag step compares commits with the one stable already carries.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -312,6 +314,20 @@ jobs:
           REVISION: ${{ needs.metadata.outputs.revision }}
         run: |
           set -euo pipefail
+          if current="$(skopeo inspect --raw "docker://${IMAGE}:stable" 2>&1)"; then
+            current="$(jq -r '.annotations["org.opencontainers.image.revision"] // empty' <<< "$current")"
+            [[ "$current" =~ ^[0-9a-f]{40}$ ]] || {
+              printf 'Cannot read the revision of %s:stable\n' "$IMAGE" >&2
+              exit 1
+            }
+            git merge-base --is-ancestor "$current" "$REVISION" || {
+              printf 'Refusing to move tags backwards: %s does not descend from stable %s\n' "$REVISION" "$current" >&2
+              exit 1
+            }
+          elif [[ "${current,,}" != *'manifest unknown'* && "${current,,}" != *'name unknown'* ]]; then
+            printf 'Could not read %s:stable: %s\n' "$IMAGE" "$current" >&2
+            exit 1
+          fi
           # sha-<commit> is immutable (metadata refuses a published commit);
           # <VERSION>, its per-arch tags and stable move to the newest main commit.
           oras tag "${IMAGE}@${DIGEST}" "sha-${REVISION}"

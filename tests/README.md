@@ -254,6 +254,15 @@ the guard an image the build already cleaned; these cases require it to refuse
 an image with no service files or only unrelated ones, and to fail when the
 container cannot run.
 
+### The stable tag guard
+
+`tests/test_publish_stable_guard.py` runs the publish job's real
+`Tag the verified image` step in a throwaway git history with `skopeo` and `oras`
+stubs, so it needs `bash`, `git` and `jq` but no registry. It requires the step to
+refuse to tag when the commit being published does not descend from the one
+`stable` carries, or when that commit cannot be read, to allow a first
+publication, and the publish job to check out full history.
+
 ## The graph contract
 
 `fsdk-contract.sh` checks this repository against fsdk-containers' printing-base
