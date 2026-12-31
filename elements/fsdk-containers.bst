@@ -10,7 +10,7 @@ sources:
   - kind: git_repo
     url: github:projectbluefin/fsdk-containers.git
     track: main
-    ref: a6380b52d8a392f6b450c90aff735f0270eb8478
+    ref: 40ff098c671f52d31c25fca32e31f8a3cec485ba
 
   # The producer generates this gitignored include from its FSDK junction
   # before invoking bst; `just bst` and `just sbom` regenerate the same
