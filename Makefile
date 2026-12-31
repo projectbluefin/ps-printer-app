@@ -112,6 +112,7 @@ test:		$(TEST_TARGETS)
 	python3 -m unittest discover -s tests -p test_bst_cache_prune.py
 	python3 -m unittest discover -s tests -p test_ci_alert.py
 	python3 -m unittest discover -s tests -p test_publish_stable_guard.py
+	python3 -m unittest discover -s tests -p test_publish_registry_retry.py
 
 tests/test_ps_autoadd:	tests/test_ps_autoadd.c ps-printer-app.c \
 			tests/stubs/pappl-retrofit.h

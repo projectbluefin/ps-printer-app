@@ -263,6 +263,13 @@ refuse to tag when the commit being published does not descend from the one
 `stable` carries, or when that commit cannot be read, to allow a first
 publication, and the publish job to check out full history.
 
+### The image push retry
+
+`tests/test_publish_registry_retry.py` runs the publish job's `push_image` helper
+with a `skopeo` stub. It requires another attempt only when the registry answers
+`blob unknown`, a stop after four attempts, and an immediate failure on any other
+error.
+
 ## The graph contract
 
 `fsdk-contract.sh` checks this repository against fsdk-containers' printing-base

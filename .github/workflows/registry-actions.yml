@@ -198,6 +198,24 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           image="${image%/*}/ps-printer-app"
           authfile="$HOME/.docker/config.json"
+          # GHCR can answer "blob unknown" for a layer it has just received,
+          # and then refuses the manifest. Pushing the same digest again is
+          # safe. Retry only that answer; every other error fails at once.
+          push_image() {
+            local attempt errors
+            errors="$(mktemp)"
+            for attempt in 1 2 3 4; do
+              if skopeo copy --preserve-digests --authfile "$authfile" "$@" 2> "$errors"; then
+                return 0
+              fi
+              cat "$errors" >&2
+              grep -qi 'blob unknown' "$errors" || return 1
+              if [[ "$attempt" -lt 4 ]]; then
+                sleep $((attempt * 5))
+              fi
+            done
+            return 1
+          }
           sources=()
           for arch in x86_64 aarch64; do
             platform="$([[ "$arch" == x86_64 ]] && echo amd64 || echo arm64)"
@@ -208,7 +226,7 @@ jobs:
             jq -e '.manifests | length == 1' <<< "$layout" >/dev/null
             digest="$(jq -r '.manifests[0].digest' <<< "$layout")"
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
-            skopeo copy --preserve-digests --authfile "$authfile" "oci:layout-${arch}:build" "docker://${image}@${digest}"
+            push_image "oci:layout-${arch}:build" "docker://${image}@${digest}"
             source="${image}@${digest}"
             arch_meta="$(scripts/registry-inspect.sh --no-tags --authfile "$authfile" "docker://${source}")"
             [[ "$(jq -r .Architecture <<< "$arch_meta")" == "$platform" ]]
