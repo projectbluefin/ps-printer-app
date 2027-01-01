@@ -331,6 +331,14 @@ SBOM with `just sbom` alone, without fetching sources, and that the `sbom`
 recipe mounts `ci/buildstream.conf` as the container's BuildStream user config,
 so the junction mirror and network retries still apply. `just validate` runs it.
 
+`sbom-retry.sh` runs the `sbom` recipe on the host with stand-ins for `podman`,
+`pip`, `buildstream-sbom` and `sleep`, so it needs no network or container and
+does not wait. A tool install or SBOM generation that fails once must be retried
+and then succeed. One that fails every time must make `just sbom` fail after the
+third attempt, and a failed install must not start generation. Between generation
+attempts the recipe must ask to wait 30 and then 60 seconds. `just validate` runs
+it.
+
 ## The FSDK release pin
 
 `source-pins.sh` ([#209](https://github.com/projectbluefin/ps-printer-app/issues/209))
