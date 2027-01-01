@@ -55,6 +55,10 @@ bst *ARGS:
 # tests/publish-sbom.sh keeps the publish SBOM step free of a source fetch and
 # the `sbom` recipe on the CI BuildStream config.
 #
+# tests/sbom-retry.sh proves `just sbom` retries a failed tool install and a
+# failed SBOM generation, and fails after three failed attempts at either,
+# using stand-ins for the container and its tools.
+#
 # tests/source-pins.sh reads the FSDK release from the pinned fsdk-containers
 # commit with scripts/fsdk-pin.sh, the same script publishing labels the image
 # with, so a junction bump that publishing could not label fails here instead
