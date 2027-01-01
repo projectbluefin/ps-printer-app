@@ -348,9 +348,11 @@ jobs:
           fi
           # sha-<commit> is immutable (metadata refuses a published commit);
           # <VERSION>, its per-arch tags and stable move to the newest main commit.
-          oras tag "${IMAGE}@${DIGEST}" "sha-${REVISION}"
           oras tag "${IMAGE}@${X86_64_DIGEST}" "${VERSION}-x86_64"
           oras tag "${IMAGE}@${AARCH64_DIGEST}" "${VERSION}-aarch64"
           oras tag "${IMAGE}@${DIGEST}" "${VERSION}"
           scripts/registry-inspect.sh --expect-digest "$DIGEST" --raw "docker://${IMAGE}:${VERSION}" >/dev/null
           oras tag "${IMAGE}@${DIGEST}" stable
+          # sha-<commit> goes last: once it exists this commit cannot be published
+          # again, so a run that stops earlier can still be re-run.
+          oras tag "${IMAGE}@${DIGEST}" "sha-${REVISION}"

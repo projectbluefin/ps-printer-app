@@ -33,9 +33,9 @@ labels plus the revision and creation time; `publish`, the only job with
 `packages: write` and `id-token: write`, needs both. The index, both
 architecture manifests and the `just sbom` SPDX SBOM are signed with keyless
 cosign, the index gets a build-provenance attestation, and the workflow
-verifies all of it from the registry by digest before tagging: immutable
-`sha-<commit>`, then the moving `<VERSION>`, `<VERSION>-x86_64`,
-`<VERSION>-aarch64` and `stable`. Reverting a pull request is the rollback.
+verifies all of it from the registry by digest before tagging: the moving
+`<VERSION>-x86_64`, `<VERSION>-aarch64`, `<VERSION>` and `stable`, then the
+immutable `sha-<commit>`, so an interrupted run can be run again. Reverting a pull request is the rollback.
 
 Every job runs only while the repository variable `PS_PUBLISH_APPROVED` is
 `true`. A maintainer set it after the PPD-upload security sign-off (#198).
