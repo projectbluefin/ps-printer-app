@@ -272,11 +272,19 @@ sbom:
                 if [[ "$attempt" -eq 3 ]]; then exit 1; fi
                 sleep 5
             done
-            buildstream-sbom oci/ps-printer-app.bst \
-                --spdx-name ps-printer-app \
-                --spdx-namespace "https://github.com/projectbluefin/ps-printer-app/sbom/${REVISION}" \
-                --spdx-creator "Tool: buildstream-sbom" \
-                --spdx-creator "Organization: projectbluefin" \
-                --deps all \
-                --output /src/ps-printer-app.spdx.json
+            # Loading the graph fetches junctions. The git plugin treats a 503
+            # as permanent, so BuildStream skips its network retries. The mounted
+            # cache keeps junctions already fetched between attempts.
+            for attempt in 1 2 3; do
+                buildstream-sbom oci/ps-printer-app.bst \
+                    --spdx-name ps-printer-app \
+                    --spdx-namespace "https://github.com/projectbluefin/ps-printer-app/sbom/${REVISION}" \
+                    --spdx-creator "Tool: buildstream-sbom" \
+                    --spdx-creator "Organization: projectbluefin" \
+                    --deps all \
+                    --output /src/ps-printer-app.spdx.json && break
+                echo "SBOM generation failed (attempt ${attempt}/3)" >&2
+                if [[ "$attempt" -eq 3 ]]; then exit 1; fi
+                sleep $((attempt * 30))
+            done
         '
