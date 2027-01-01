@@ -679,8 +679,8 @@ parts:
       set -eux
       make clean
       VERSION="`craftctl get version`"
-      make -j"8" LDFLAGS="$LDFLAGS -ljpeg" VERSION="$VERSION"
-      make -j"8" install LDFLAGS="$LDFLAGS -ljpeg" VERSION="$VERSION" DESTDIR="$CRAFT_PART_INSTALL"
+      make -j"8" LDFLAGS="$LDFLAGS -ljpeg" VERSION="$VERSION" TESTPAGE=
+      make -j"8" install LDFLAGS="$LDFLAGS -ljpeg" VERSION="$VERSION" DESTDIR="$CRAFT_PART_INSTALL" TESTPAGE=
       #craftctl default
     build-packages:
       - libusb-1.0-0-dev

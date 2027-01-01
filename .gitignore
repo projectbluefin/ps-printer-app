@@ -9,3 +9,5 @@ junction-files/fsdk-containers/include/*
 !junction-files/fsdk-containers/include/.gitkeep
 ps-printer-app.spdx.json
 __pycache__/
+testpage.pdf
+testpage.pdf.tmp

@@ -606,7 +606,9 @@ gcc -o ps-printer-app ps-printer-app.c $PAPPL_SRC/pappl/libpappl.a $CUPS_FILTERS
 ```
 
 There is also a Makefile, but this needs PAPPL, cups-filters 2.x, and
-pappl-retrofit to be installed into your system.
+pappl-retrofit to be installed into your system. It also needs Ghostscript
+(`gs`) to make the test page: `make` creates `testpage.pdf` from
+`testpage.ps`, and `make install` installs it.
 
 Run
 
@@ -649,8 +651,9 @@ Make sure you have CUPS (at least its backends) installed.
 
 You also need Ghostscript to print PDF jobs.
 
-The test page is a file named `testpage.pdf`. pappl-retrofit has one in
-its `data` directory. Set the TESTPAGE_DIR environment variable to that
+The test page is a file named `testpage.pdf`. `make install` installs it.
+If you built without the Makefile, pappl-retrofit has one in its `data`
+directory. Set the TESTPAGE_DIR environment variable to that
 directory:
 
 ```

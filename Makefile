@@ -78,6 +78,11 @@ LIBS		+=	`pkg-config --libs pappl` `cups-config --image --libs` `pkg-config --li
 # Targets...
 OBJS		=	ps-printer-app.o
 TARGETS		=	ps-printer-app
+GS		?=	gs
+# The application prints testpage.pdf, made here from testpage.ps with
+# Ghostscript.  The image, Snap and Rock builds pass TESTPAGE= to skip it: they
+# ship the testpage.pdf that comes with pappl-retrofit.
+TESTPAGE	=	testpage.pdf
 
 # Unit tests.  These link the real ps-printer-app.c with the two
 # libpappl-retrofit helpers that ps_autoadd() calls replaced by test doubles,
@@ -86,8 +91,10 @@ TARGETS		=	ps-printer-app
 TEST_CFLAGS	=	-Itests/stubs -DPS_PRINTER_APP_NO_MAIN -Wall -Wextra
 TEST_TARGETS	=	tests/test_ps_autoadd
 # Host-only Python unit tests (Renovate config; the IPP client the appliance
-# suites trust; the numeric version derived from VERSION).
-PYTHON_TESTS	=	test_renovate.py test_ipp_request.py test_numeric_version.py
+# suites trust; the numeric version derived from VERSION; the installed test
+# page).
+PYTHON_TESTS	=	test_renovate.py test_ipp_request.py test_numeric_version.py \
+			test_makefile_testpage.py
 
 .PHONY:		all clean install test
 
@@ -99,10 +106,10 @@ PYTHON_TESTS	=	test_renovate.py test_ipp_request.py test_numeric_version.py
 
 
 # Targets...
-all:		$(TARGETS)
+all:		$(TARGETS) $(TESTPAGE)
 
 clean:
-	rm -f $(TARGETS) $(OBJS) $(TEST_TARGETS)
+	rm -f $(TARGETS) $(OBJS) $(TEST_TARGETS) testpage.pdf testpage.pdf.tmp
 
 test:		$(TEST_TARGETS)
 	for t in $(TEST_TARGETS); do ./$$t || exit 1; done
@@ -118,7 +125,7 @@ tests/test_ps_autoadd:	tests/test_ps_autoadd.c ps-printer-app.c \
 			tests/stubs/pappl-retrofit.h
 	$(CC) $(TEST_CFLAGS) -o $@ tests/test_ps_autoadd.c ps-printer-app.c
 
-install:	$(TARGETS)
+install:	$(TARGETS) $(TESTPAGE)
 	mkdir -p $(bindir)
 	cp $(TARGETS) $(bindir)
 	mkdir -p $(mandir)/man1
@@ -129,6 +136,9 @@ install:	$(TARGETS)
 	mkdir -p $(spooldir)
 	mkdir -p $(resourcedir)
 	cp testpage.ps $(resourcedir)
+	if test -n "$(TESTPAGE)"; then \
+	  install -m 0644 $(TESTPAGE) $(resourcedir); \
+	fi
 	if test "x$(cupsserverbin)" != x; then \
 	  mkdir -p $(libdir); \
 	  touch $(serverbin) 2> /dev/null || :; \
@@ -146,5 +156,11 @@ install:	$(TARGETS)
 
 ps-printer-app:	$(OBJS)
 	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBS)
+
+# Write to a temporary file so a failed run leaves no partial test page behind.
+testpage.pdf:	testpage.ps
+	$(GS) -q -dSAFER -dBATCH -dNOPAUSE -dFIXEDMEDIA -sPAPERSIZE=letter \
+	  -sDEVICE=pdfwrite -sOutputFile=$@.tmp testpage.ps && \
+	  test -s $@.tmp && mv -f $@.tmp $@ || { rm -f $@.tmp; exit 1; }
 
 $(OBJS):	Makefile

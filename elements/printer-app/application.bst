@@ -34,11 +34,11 @@ environment-nocache:
 config:
   build-commands:
     - make clean
-    - make -j"${MAXJOBS}" VERSION="$(cat VERSION)" LDFLAGS="$LDFLAGS -ljpeg"
+    - make -j"${MAXJOBS}" TESTPAGE= VERSION="$(cat VERSION)" LDFLAGS="$LDFLAGS -ljpeg"
   install-commands:
     # unitdir is cleared because the OCI appliance supervises the application
     # through the container entrypoint rather than a systemd unit.
-    - make DESTDIR="%{install-root}" VERSION="$(cat VERSION)" LDFLAGS="$LDFLAGS -ljpeg" unitdir= install
+    - make DESTDIR="%{install-root}" VERSION="$(cat VERSION)" LDFLAGS="$LDFLAGS -ljpeg" unitdir= TESTPAGE= install
     # TESTPAGE (testpage.pdf) is resolved from TESTPAGE_DIR; pappl-retrofit
     # ships the page for its legacy-printer-app.
     - install -D -m 0644 /usr/share/legacy-printer-app/testpage.pdf "%{install-root}/usr/share/ps-printer-app/testpage.pdf"
