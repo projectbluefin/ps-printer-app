@@ -261,7 +261,8 @@ container cannot run.
 stubs, so it needs `bash`, `git` and `jq` but no registry. It requires the step to
 refuse to tag when the commit being published does not descend from the one
 `stable` carries, or when that commit cannot be read, to allow a first
-publication, and the publish job to check out full history.
+publication, to set `sha-<commit>` last so an interrupted run can be run again,
+and the publish job to check out full history.
 
 ### The image push retry
 

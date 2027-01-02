@@ -19,15 +19,20 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/registry-actions.yml").read_text()
 
-# Once anything is tagged, every read returns the newly published index.
+# A tag set by this run reads back as the newly published index.
 SKOPEO = """#!/usr/bin/env bash
-if [[ -s tagged ]]; then cat new.json; exit 0; fi
+ref="${!#}"
+if [[ -f tagged ]] && grep -Fxq "${ref##*:}" tagged; then cat new.json; exit 0; fi
 if [[ -f stable.json ]]; then cat stable.json; exit 0; fi
 cat stable.err >&2
 exit 1
 """
+# Sets tags in the order given; `fail-stable` stops it at `stable`.
 ORAS = """#!/usr/bin/env bash
-printf '%s\\n' "${@:3}" >> tagged
+for tag in "${@:3}"; do
+  if [[ -f fail-stable && "$tag" == stable ]]; then exit 1; fi
+  printf '%s\\n' "$tag" >> tagged
+done
 """
 
 
@@ -114,6 +119,17 @@ class StableGuardTests(unittest.TestCase):
     def test_newer_commit_moves_stable(self):
         self.stable_is(self.older)
         self.assert_published(self.publish(self.newer))
+
+    def test_interrupted_tagging_can_be_rerun(self):
+        # The publish job refuses a commit whose sha- tag exists.
+        self.stable_is(self.older)
+        failure = self.dir / "fail-stable"
+        failure.touch()
+        self.assertNotEqual(self.publish(self.newer).returncode, 0)
+        self.assertNotIn(f"sha-{self.newer}", self.tagged())
+        failure.unlink()
+        self.assert_published(self.publish(self.newer))
+        self.assertEqual(self.tagged()[-1], f"sha-{self.newer}")
 
     def test_older_commit_is_refused(self):
         self.stable_is(self.newer)
