@@ -54,6 +54,6 @@ jobs:
               gh issue comment "$number" -R "$REPOSITORY" --body "**Summary:** The list of bundled software with newer releases has changed. The issue description now shows what maintainers can review."$'\n\n---\n\n'"**Run:** $RUN_URL"
               ;;
             close)
-              gh issue close "$number" -R "$REPOSITORY" --comment "**Summary:** The daily check found that all four bundled sources are current. Maintainers can use the linked run to see the versions checked."$'\n\n---\n\n'"**Run:** $RUN_URL"
+              gh issue close "$number" -R "$REPOSITORY" --comment "**Summary:** The daily check verified that the sources tracked by this issue are current. See the linked run for the status of each bundled source."$'\n\n---\n\n'"**Run:** $RUN_URL"
               ;;
           esac

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report bundled releases that trail Fedora or, when absent there, upstream."""
+"""Report bundled releases that trail their Fedora or upstream reference."""
 
 import argparse
 import json
@@ -85,14 +85,20 @@ def compare(elements, fedora=fedora_version, upstream=upstream_version):
     results = {}
     references = {}
     for name, (directory, pattern, package) in SOURCES.items():
-        pin = re.search(pattern + r"(?=\s|$)", (elements / directory / f"{name}.bst").read_text())
+        try:
+            contents = (elements / directory / f"{name}.bst").read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            results[name] = ("failed", "", "", "")
+            continue
+        pin = re.search(pattern + r"(?=\s|$)", contents)
         if not pin:
             results[name] = ("uncovered", "", "", "")
             continue
         shipped = pin[1].replace("-", ".")
         if package not in references:
             try:
-                latest = fedora(package)
+                # Fedora can carry an older pyppd than the OpenPrinting release tags.
+                latest = None if package == "pyppd" else fedora(package)
                 latest, source = (latest, f"Fedora {FEDORA_RELEASE[1:]}") if latest else upstream(package)
                 references[package] = (latest, source)
             except (OSError, ValueError, KeyError, TypeError, ET.ParseError, ExpatError, xmlrpc.client.Error):
@@ -112,9 +118,7 @@ def decide(results, previous):
     if previous is None:
         return ("open" if behind else "none"), sorted(behind)
     before = set(previous)
-    if unchecked:
-        behind |= before & unchecked
-        return ("comment" if behind - before else "none"), sorted(behind)
+    behind |= before & unchecked
     if not behind:
         return "close", []
     return ("update" if behind == before else "comment"), sorted(behind)
@@ -130,7 +134,7 @@ def render(results, behind, run_url):
     ]
     for name, (state, shipped, latest, source) in results.items():
         reference = f"{latest} ({source})" if latest else ""
-        status = {"behind": "Behind", "current": "Current", "failed": "Lookup failed",
+        status = {"behind": "Behind", "current": "Current", "failed": "Check failed",
                   "uncovered": "Not covered"}[state]
         if name in behind and state != "behind":
             status += " (previously behind)"

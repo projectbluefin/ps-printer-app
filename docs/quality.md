@@ -20,6 +20,7 @@ signed release, which runs after each merge to `main`.
 | Publish and signing | `Publish signed FSDK OCI image` on every push to `main`; failure opens or reopens the `[CI] Publish signed FSDK OCI image failed on main` issue through `CI alert` | Gates what users pull; not a pull-request check | The merge-queue-verified commit is rebuilt on both architectures, signed keyless with cosign plus a signed SPDX SBOM, verified by digest, and only then tagged. A failed run leaves no tagged, unsigned image. |
 | Foomatic PPD build benchmark | `Foomatic PPD build benchmark` → job summary (Markdown, plus raw JSON under a details block) | Advisory; does not block | The shipped PPD archive still builds from the pinned foomatic-db and pyppd commits, with per-phase timings, archive size, SHA-256 and driver count on amd64 and arm64. The 1,000-driver floor is its only size threshold. |
 | Service advertisements (manual) | `just verify-service-advertisements` on a built image | None | Two named instances advertise their own `_ipps-system._tcp` name and `_ipp._tcp` queue on their own ports; Avahi's sample SSH/SFTP records stay absent before, during and after a restart. Requires a host Avahi daemon. |
+| Bundled source versions | [Bundled sources behind upstream](../.github/workflows/sources-behind.yml), daily at 07:17 UTC on `main` or manually | Advisory | Compares the four bundled pins against Fedora or upstream releases, using OpenPrinting tags for pyppd. The run summary reports each source and the workflow maintains a tracking issue for outdated versions. |
 | SPDX SBOM | `just sbom`, attached by the publish workflow | None on its own | The resolved `oci/ps-printer-app.bst` graph is captured as SPDX JSON for the release. |
 
 `just verify` is the aggregate local gate. It runs `just validate`,
@@ -121,10 +122,9 @@ These limits are deliberate and should be recorded here until they change:
 - **The benchmark is not a trend.** It records one run per architecture and does
   not compare against history, measure OCI image size, or include BuildStream
   sandbox overhead.
-- **No scheduled quality run.** No quality check runs on a schedule (the cache
-  refill and Prow reconciliation do, but they are infrastructure). There is no
-  nightly quality job and no dashboard service. This page and the Actions run
-  pages are the dashboard.
+- **Scheduled source check only.** The daily bundled-source report checks
+  versions. The build and appliance suites run through the Actions gates above.
+  This page and the Actions run pages serve as the dashboard.
 
 ## Changing a signal
 
