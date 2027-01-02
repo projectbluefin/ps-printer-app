@@ -6,7 +6,7 @@ Thanks for helping. This repository builds the PostScript Printer Application as
 
 - `podman` (rootless works)
 - [`just`](https://github.com/casey/just)
-- `make`, a C compiler and `python3` for `make test`
+- `make`, a C compiler and `python3` with PyYAML for `make test`
 
 BuildStream runs inside the pinned bst2 builder image through `just bst`. You do not install BuildStream yourself.
 
