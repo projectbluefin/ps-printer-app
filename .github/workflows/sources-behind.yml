@@ -1,0 +1,59 @@
+name: Bundled sources behind upstream
+
+# Report only. It applies nothing.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sources-behind
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Source check: bundled sources behind upstream"
+          number=$(gh issue list -R "$REPOSITORY" --state open --limit 50 \
+            --search "in:title \"$title\"" --json number,title,author,body \
+            --jq '[.[] | select(.title == "Source check: bundled sources behind upstream"
+              and .author.is_bot and (.body | contains("<!-- sources-behind: ")))]
+              | first | .number // empty')
+          previous=()
+          if [ -n "$number" ]; then
+            gh issue view "$number" -R "$REPOSITORY" --json body --jq .body > previous.md
+            previous=(--previous previous.md)
+          fi
+          action=$(python3 scripts/sources_behind.py --run-url "$RUN_URL" --output report.md "${previous[@]}")
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "action: $action"
+          case "$action" in
+            open) gh issue create -R "$REPOSITORY" --title "$title" --body-file report.md ;;
+            update) gh issue edit "$number" -R "$REPOSITORY" --body-file report.md ;;
+            comment)
+              gh issue edit "$number" -R "$REPOSITORY" --body-file report.md
+              gh issue comment "$number" -R "$REPOSITORY" --body "**Summary:** The list of bundled software with newer releases has changed. The issue description now shows what maintainers can review."$'\n\n---\n\n'"**Run:** $RUN_URL"
+              ;;
+            close)
+              gh issue close "$number" -R "$REPOSITORY" --comment "**Summary:** The daily check found that all four bundled sources are current. Maintainers can use the linked run to see the versions checked."$'\n\n---\n\n'"**Run:** $RUN_URL"
+              ;;
+          esac
